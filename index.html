@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>上班猝死前的幻想</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: #111;
+      color: #eee;
+      font-family: "Microsoft YaHei", sans-serif;
+      padding: 20px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #game-container {
+      display: flex;
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    #game {
+      cursor: pointer;
+      max-width: 600px;
+      background: #222;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.2);
+    }
+    #game:hover {
+    background: #282828; /*  hover时轻微变色提示可点击 */
+    }
+    #achievement-wall {
+      width: 280px;
+      background: #222;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.2);
+      height: fit-content;
+      align-self: flex-start;
+    }
+    #achievement-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #444;
+      font-size: 1.2em;
+    }
+    #achievement-icon {
+      font-size: 24px;
+      color: #ffd700;
+    }
+    #achievement-count {
+      font-weight: bold;
+      color: #ffd700;
+    }
+    #achievement-list {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    .achievement-item {
+      background: #333;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+      transition: all 0.3s;
+    }
+    .achievement-item.unlocked {
+      opacity: 1;
+      border-left: 4px solid #ffd700;
+    }
+    .achievement-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #ffd700;
+      font-size: 1em;
+    }
+    .achievement-desc {
+      font-size: 14px;
+      color: #ccc;
+      font-size: 0.9em;
+    }
+    #text {
+      margin-bottom: 20px;
+      min-height: 80px;
+      white-space: pre-line;
+      cursor: pointer; /* 提示用户可以点击 */
+    }
+    #text:hover {
+      background-color: rgba(255, 255, 255, 0.05); /* 鼠标悬停时的反馈 */
+    }
+    .typing-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #ffd700;
+      margin-left: 5px;
+      animation: blink 1.4s infinite both;
+    }
+    @keyframes blink {
+      0% { opacity: 0.2; }
+      20% { opacity: 1; }
+      100% { opacity: 0.2; }
+    }
+    .choice {
+      display: block;
+      margin: 8px 0;
+      padding: 10px;
+      background: #333;
+      border: none;
+      border-radius: 8px;
+      color: #eee;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 1em;
+    }
+    .choice:hover {
+      background: #555;
+    }
+    /* 滚动条美化 */
+    #achievement-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    #achievement-list::-webkit-scrollbar-track {
+      background: #333;
+      border-radius: 3px;
+    }
+    #achievement-list::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="game">
+      <div id="text">浮生若梦。努力也好，躺平也罢，一直做自己的话，梦醒时分也不会梦啼妆泪红阑干吧。</div>
+      <div id="choices"></div>
+    </div>
+
+    <!-- 成就墙面板 -->
+    <div id="achievement-wall">
+      <div id="achievement-header">
+        <span id="achievement-icon">🏆</span>
+        <h3>成就墙</h3>
+        <span id="achievement-count">(0/6)</span>
+      </div>
+      <div id="achievement-list">
+        <!-- 所有成就预定义，默认未解锁 -->
+        <div class="achievement-item" data-id="achivement1">
+          <div class="achievement-name">矢志不渝</div>
+          <div class="achievement-desc">我踩着我来时留下的脚印，可海浪滔滔，终将消弭我所有的痕迹</div>
+        </div>
+        <div class="achievement-item" data-id="achivement2">
+          <div class="achievement-name">娱乐至生</div>
+          <div class="achievement-desc">条条大路通罗马，为什么要执着于走最拥挤的那条呢？理由我早已忘却</div>
+        </div>
+        <div class="achievement-item" data-id="achivement3">
+          <div class="achievement-name">昙花一现</div>
+          <div class="achievement-desc">如果明天将要死去，我便在嘶哑的今夜里歌唱</div>
+        </div>
+        <div class="achievement-item" data-id="achivement4">
+          <div class="achievement-name">骂谁罕见</div>
+          <div class="achievement-desc">我怀着期盼种下的花儿凋零了我的心，我随心播撒的柳絮荫庇了我一生</div>
+        </div>
+        <div class="achievement-item" data-id="achivement5">
+          <div class="achievement-name">我不是番神</div>
+          <div class="achievement-desc">身在囚车中的我抬起头，看见一颗又一颗晶莹的眼睛</div>
+        </div>
+        <div class="achievement-item" data-id="achivement6">
+          <div class="achievement-name">大隐于市</div>
+          <div class="achievement-desc">木秀于林，风必摧之，我只想过平淡的生活</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textElement = document.getElementById('text');
+    const choicesElement = document.getElementById('choices');
+    const achievementCountElement = document.getElementById('achievement-count');
+    const achievementListElement = document.getElementById('achievement-list');
+    const gameContainer = document.getElementById('game');
+    let typingTimer = null;
+    let isTyping = false; // 标记是否正在打字
+    let currentText = ""; // 存储当前要显示的文本
+    let currentCallback = null; // 存储当前的回调函数
+    // 记录已解锁成就（存储成就ID）
+    let unlockedAchievements = [];
+    // 成就映射表：剧情节点 -> 对应成就ID
+    const sceneToAchievement = {
+      "result1": "achivement1",
+      "result2": "achivement2",
+      "result3": "achivement3",
+      "result4": "achivement4",
+      "result5": "achivement5",
+      "result6": "achivement6"
+    };
+
+  // 初始化已解锁成就（从本地存储读取）
+  if (localStorage.getItem('unlockedAchievements')) {
+    unlockedAchievements = JSON.parse(localStorage.getItem('unlockedAchievements'));
+  }
+    // 剧情节点
+    const story = {
+      start: {
+        text: "你是一名普通家庭出生的孩子，在亲朋好友的殷切期待下，寒窗苦读16年，终于卷到了研究生。虽然申请的实验室没资源，也不过是在只有四个人干活的时候，导师接了三个横向而已。面对老师的疯狂压力，你选择：",
+        choices: [
+          { text: "区区三个横向，我年轻气盛，随便卷死你们所有人", next: "death" },
+          { text: "我是学生，不是畜生，我只想毕业，我只想干和我毕业有关的课题", next: "FAIL_graduate" }
+        ]
+      },
+      FAIL_graduate: {
+        text: "‘你作为实验室的学生，只想着自己毕业，对实验室的名声不管不顾，那你别想毕业了！’导师如是说。在延毕两年、被孤立的寒风中，你失去了所有的勇气，还有的选吗：",
+        choices: [
+          { text: "对不起亲朋好友的负罪感抹杀了你所有的选择，大学实验楼，一跃解千愁", next: "reborn" },
+        ]
+      },
+      death: {
+        text: "人类是有极限的，然而工作没有；你是有心的，但总有人没有：",
+        choices: [
+          { text: "燃烧生命吧！那我不做人了！", next: "death2" },
+          { text: "身体重要，保命保命！放弃横向工作", next: "FAIL_graduate" }
+        ]
+      },
+      death2: {
+        text: "都说人类是有极限的了，熬了几个大夜后，你猝死了",
+        choices: [
+          { text: "但是，冥冥之中，你好像觉得自己还有什么东西忘记去完成，于是这个按钮出现了", next: "reborn" },
+        ]
+      },
+      reborn: {
+        text: "‘怎么会，我没死吗？’回过神来，你回到了那个拿到中华科技大学录取通知书的下午，耳畔还回响着赞扬与鼓励。重来一次大学生活，你选择：",
+        choices: [
+          { text: "命运是被决定的，还是和之前一样过", next: "result1" },
+          { text: "这一次，以自己的意志，抵达结局", next: "newlife" }
+        ]
+      },
+      result1: {
+        text: "在亲朋好友的殷切期待下，寒窗苦读4年，终于卷到了研究生。虽然申请的实验室没资源，也不过是在只有四个人干活的时候，导师接了三个横向而已。嗯？既视感，怎么回事？",
+        choices: [
+          { text: "获得成就 [矢志不渝] ——我踩着我来时留下的脚印，可海浪滔滔，终将消弭我所有的痕迹", next: "achivement" },
+        ]
+      },
+      newlife: {
+        text: "重来一次，你必将夺回属于你的一切！好巧不巧，来到大学的第一天，你就收到了实验班的报考通知。你选择：",
+        choices: [
+          { text: "孩子，你以为我不知道，实验班比普通班卷多了，这一次我要享受，狗都不考", next: "play0" },
+          { text: "虽然但是，实验班好保研，学习机会也多，现在开始复习", next: "study0" }
+        ]
+      },
+      play0: {
+        text: "从放弃报考实验班的那一刻，你仿佛冲破了世俗的桎梏，脱离了所谓‘优秀’的轨道。既然步入新生，当然要把上辈子没玩够的都玩回来！玩些什么好呢？",
+        choices: [
+          { text:"教练，我要打游戏！", next:"play_game0"},
+          { text:"其实我也是二次元啊，我要成为番剧大师!", next:"play_2ciyuan0"},
+          { text:"世界那么大，我想去看看", next:"play_travel0"}
+      ]
+      },
+      play_game0: {
+        text: "几年来，你把所有热门游戏都体验了一遍。你成了FPS游戏里百发百中的神射手，成了RPG游戏中打败恶龙的英雄，成了MOBA游戏中击败敌方的冠军。可为什么，经历了如此多样的游戏人生，却开始在入眠时感到虚无...",
+        choices: [
+          { text:"也许是坐太久了，出门看看吧", next:"play_travel0"},
+          { text:"一定是一个人玩游戏，没什么意思，不然和网友分享一下", next:"play_game1"}
+        ]
+      },
+      play_game1: {
+        text: "独自游戏很孤单，本来只想分享下，谁敢想谁敢想，你的风格很幽默，不曾想不曾想，一下成了大主播！",
+        choices: [
+          { text:"成为了大主播，要不断尝试不同风格，扩大优势", next:"result2"},
+          { text:"成为了大主播，还是呆在自己的舒适圈里，随随便便转型生活区，可是要被说江郎才尽的", next:"result3"}
+        ]
+      },
+      result2: {
+        text: "你不断更换自己的风格，踏出舒适圈很累，耳畔也不断响起质疑。可在自我设限的大山外，你也收获良多。最终，你凭借自媒体累积的资本与经验开设了娱乐公司，逐渐退居幕后，只做自己喜欢的风格。至于迎合观众，就让手底下的小主播们去吧！",
+        choices: [
+          { text: "获得成就 [娱乐至生] ——条条大路通罗马，为什么要执着于走最拥挤的那条呢？理由我早已忘却。", next: "achivement" },
+        ]
+      },
+      result3: {
+        text: "今日所热衷的，明日也将厌倦。自媒体中的昙花一现早就见怪不怪了。但好消息是，你已经圈米圈够了，守着自己粉丝逐渐流失的账号，平平淡淡的躺平一生",
+        choices: [
+          { text: "获得成就 [昙花一现] ——如果明天将要死去，我便在嘶哑的今夜里歌唱", next: "achivement" },
+        ]
+      },
+      play_2ciyuan0: {
+        text: "‘你指尖跃动的电光，是我此生不变的信仰！’补完了大多数的经典老番，你越来越热爱二次元文化。可是为什么，作为小会员的你在正版网站避雷避雷上，却看不到最新的正版动画？",
+        choices: [
+          { text: "狗屎避雷避雷，白给你冲这么多小会员了，及时止损！感觉四斋蒸鹅心，还是出去当线虫（现充）吧！", next: "play_travel0" },
+          { text: "既然看不了避战番剧，我们就上避战大学！读点书。", next: "study0" },
+          { text: "正经人谁用避战看动画？网站，启动！", next: "play_2ciyuan1" }
+        ]
+      },
+      play_2ciyuan1: {
+        text: "‘澳门威尼斯商人最高！’你逐渐成为了资深二次元，可是，最近打击盗版的力度越来越大，大家想看最新番剧，又变得十分困难：",
+        choices: [
+          { text: "好歹你当年也是随便考上研究生的人，学习能力根本不必多言，直接自学日语去看生肉！", next: "result4" },
+          { text: "好歹你当年也是随便考上研究生的人，收集资源与编程能力根本不必多言，不如自己创建一个动漫网站？", next: "web0" },
+        ]
+      },
+      result4: {
+        text: "啃了一万年生肉后，你的日语水平突飞猛进，机缘巧合之下还加入了汉化组。快快乐乐的玩到了本科毕业，本以为荒废的四年会让你的简历石沉大海，没想到，你所在的汉化组竟然被避雷避雷招安了！就这样，吃上了皇粮，真香。",
+        choices: [
+          { text: "获得成就 [骂谁罕见] ——我怀着期盼种下的花儿凋零了我的心，我随心播撒的柳絮荫庇了我一生", next: "achivement" }]
+      },
+      web0: {
+        text: "你创办了网站‘玉兰动漫’，收集最新的动漫资源。网站的浏览量越来越多，你的粉丝群体也愈发壮大，当被问道为什么要创办这个网站时，你说：",
+        choices: [
+          { text: "‘我只是自己想看方便，你们只是附带的’", next: "result5"},
+          { text: "‘不过是想为众人抱薪’", next: "result5" }
+        ]
+      },
+      result5: {
+        text: "你的发言引起了极大的反响，你还没来得及关注，就被帽子叔叔逮捕了。搞盗版还这么猖狂？最终，在避雷避雷等正版网站的起诉下，你被关进了局子。心灰意冷的你最后一次打开手机，发现相关报道下写满了网友的‘致敬’，你的‘玉兰动漫’网址虽然被取缔了，可千千万万个相似的网址如雨后春笋般立根在互联网中",
+        choices: [
+          { text: "获得成就 [我不是番神] ——身在囚车中的我抬起头，看见一颗又一颗晶莹的眼睛", next: "achivement" }]
+      },
+      study0: {
+        text: "作者不想学习，也不想读书，所以这条路暂时懒得写，重开吧",
+        choices: [{ text: "回到起点，尝试其他选择", next: "start" }]
+      },
+      play_travel0: {
+        text: "于是你走出房门，趁着你的学生证还有打折的功能，到处转了转。旅途中，你见到了人情冷暖，阴晴圆缺，见到了仿佛做了另一个选择的自己。可无论选择了什么样的道路，大家都有资格在名为‘人生’的逆旅上不断前行。你的心态仿佛有了进一步的变化：",
+        choices: [
+           { text: "‘如果做什么选择都会后悔，那便与命运来一场捉迷藏’，命运能在鸡群中一眼挑中高挑的鹤，却容易忽略一只特定的鸡", next: "result6" },
+           { text: "‘如果做什么选择都会后悔，不如放弃选择’，重走来时路吧", next: "result1" },
+           { text: "‘如果做什么选择都会后悔，不如踏上找寻之路’，去书中寻找真正想要的自己", next: "study0" }
+        ]},
+      result6: {
+        text: "中庸之道，就在其中。你将自己藏进人群。这一次，你成功避开了所有‘抓壮丁’的事件，平平淡淡的当了社畜，平平淡淡的过着生活。只希望，公司下个月不要忘了还有个你需要发工资！",
+        choices: [
+          { text: "获得成就 [大隐于市] ——木秀于林，风必摧之，我只想过平淡的生活", next: "achivement" }]
+      },
+      achivement: {
+        text: "恭喜解锁新成就！你可以继续探索其他人生选择，收集更多成就哦～",
+        choices: [{ text: "回到起点，开启新人生", next: "start" }]
+      }
+    };
+
+    // 打字机效果 - 支持点击跳过
+    function typeWriter(text, callback) {
+      // 清除任何正在进行的打字
+      clearTimeout(typingTimer);
+      
+      // 重置状态
+      textElement.innerText = "";
+      isTyping = true;
+      currentText = text;
+      currentCallback = callback;
+      
+      // 添加打字指示器
+      textElement.innerHTML = '<span class="typing-indicator"></span>';
+      
+      let i = 0;
+
+      function typing() {
+        if (i < text.length) {
+          // 移除指示器，添加文字
+          if (i === 0) {
+            textElement.innerHTML = text.charAt(i);
+          } else {
+            textElement.innerText += text.charAt(i);
+          }
+          i++;
+          typingTimer = setTimeout(typing, 50);
+        } else {
+          // 打字完成
+          isTyping = false;
+          // 移除打字指示器
+          const indicator = textElement.querySelector('.typing-indicator');
+          if (indicator) indicator.remove();
+          if (callback) callback();
+        }
+      }
+      
+      // 开始打字
+      typing();
+    }
+
+    // 立即显示所有文字
+    function showAllText() {
+      if (isTyping) {
+        // 停止打字动画
+        clearTimeout(typingTimer);
+        isTyping = false;
+        
+        // 显示所有文字
+        textElement.innerText = currentText;
+        
+        // 移除打字指示器
+        const indicator = textElement.querySelector('.typing-indicator');
+        if (indicator) indicator.remove();
+        
+        // 执行回调函数
+        if (currentCallback) currentCallback();
+      }
+    }
+
+    // 给文本区域添加点击事件，实现跳过打字效果
+    textElement.addEventListener('click', showAllText);
+  // 给整个对话框添加点击事件
+    gameContainer.addEventListener('click', function(e) {
+  // 避免点击选项按钮时触发跳过
+  if (!e.target.classList.contains('choice')) {
+    showAllText();
+  }
+  });
+
+  function unlockAchievement(sceneKey) {
+    const achievementId = sceneToAchievement[sceneKey];
+    if (!achievementId || unlockedAchievements.includes(achievementId)) return;
+
+    // 添加到已解锁列表
+    unlockedAchievements.push(achievementId);
+  
+    // 保存到本地存储（新增代码）
+    localStorage.setItem('unlockedAchievements', JSON.stringify(unlockedAchievements));
+  
+    // 以下为原代码（更新UI部分）
+    const achievementItem = achievementListElement.querySelector(`[data-id="${achievementId}"]`);
+    if (achievementItem) {
+      achievementItem.classList.add('unlocked');
+      achievementItem.style.transform = 'scale(1.05)';
+      setTimeout(() => {
+        achievementItem.style.transform = 'scale(1)';
+      }, 300);
+    }
+    const totalAchievements = achievementListElement.children.length;
+    achievementCountElement.textContent = `(${unlockedAchievements.length}/${totalAchievements})`;
+ }
+
+    // 显示剧情
+    function showScene(sceneKey) {
+      const scene = story[sceneKey];
+      choicesElement.innerHTML = "";
+
+      // 若当前剧情节点对应成就，先解锁成就
+      if (sceneToAchievement[sceneKey]) {
+        unlockAchievement(sceneKey);
+      }
+
+      // 显示剧情文本和选项
+      typeWriter(scene.text, () => {
+        scene.choices.forEach(choice => {
+          const button = document.createElement("button");
+          button.innerText = choice.text;
+          button.classList.add("choice");
+          button.addEventListener("click", () => showScene(choice.next));
+          choicesElement.appendChild(button);
+        });
+      });
+    }
+
+    // 初始化：显示所有成就（默认未解锁）
+  function initAchievementWall() {
+    const totalAchievements = achievementListElement.children.length;
+    achievementCountElement.textContent = `(${unlockedAchievements.length}/${totalAchievements})`;
+  
+    // 新增：初始化已解锁成就的UI状态
+    unlockedAchievements.forEach(achievementId => {
+    const achievementItem = achievementListElement.querySelector(`[data-id="${achievementId}"]`);
+    if (achievementItem) {
+      achievementItem.classList.add('unlocked');
+    }
+    });
+  }
+
+    // 初始化成就墙 + 开始游戏
+    initAchievementWall();
+    showScene("start");
+
+    // 已有的字体调整函数会同步影响所有使用em单位的元素
+    let currentFontSize = 16; // 基础字体大小
+  function changeFontSize(step) {
+    currentFontSize = Math.max(12, Math.min(24, currentFontSize + step));
+    document.body.style.fontSize = currentFontSize + 'px';
+    }
+
+  </script>
+
+  <div id="game-container">
+    <!-- 游戏内容 -->
+  </div>
+
+  <!-- 在这里添加字体控制按钮（游戏容器外，body底部） -->
+  <div style="margin-top: 20px;">
+    <button onclick="changeFontSize(-1)" class="choice">缩小字体</button>
+    <button onclick="changeFontSize(1)" class="choice">放大字体</button>
+  </div>
+</body>
+</html>
